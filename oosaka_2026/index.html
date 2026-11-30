@@ -91,13 +91,22 @@ h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var
 .dot{width:44px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:1}
 .dot span{width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--indigo);margin-top:6px}
 .sp.timed .dot span{border-color:var(--ver);background:var(--ver)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
-.box .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.slot{font-size:12px;color:var(--sub);white-space:nowrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.box summary,.box .row1{display:flex;gap:12px;align-items:center;padding:10px 12px;min-height:56px;list-style:none;cursor:pointer;border-radius:14px}
+.box .row1{cursor:default}
+.box summary::-webkit-details-marker{display:none}
+.when{flex:none;width:48px;text-align:center}
+.slot{font-size:13px;color:var(--sub);white-space:nowrap}
 .tm{font:700 15px/1 var(--sans);color:var(--ver);white-space:nowrap;font-variant-numeric:tabular-nums}
-.box h4{margin:2px 0 0;font-size:17px;line-height:1.4;width:100%}
-.box p{margin:6px 0 0;font-size:15px;color:var(--sub);white-space:pre-line}
-.box figure{margin:10px 0 0}.box figure img{border-radius:10px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.what{flex:1;min-width:0}
+.box h4{margin:0;font-size:16px;line-height:1.35}
+.brief{display:block;font-size:13px;color:var(--sub);line-height:1.4;margin-top:2px}
+.chev{flex:none;width:20px;height:20px;color:var(--sub);transition:transform .2s}
+details[open] .chev{transform:rotate(180deg)}
+details[open] summary{border-bottom:1px dashed var(--line);border-radius:14px 14px 0 0}
+.more{padding:4px 14px 14px}
+.box p{margin:8px 0 0;font-size:15px;color:var(--ink);white-space:pre-line}
+.box figure{margin:10px 0 0}.tl{margin-top:12px}.sp{padding:5px 0}.dot span{margin-top:20px}.box figure img{border-radius:10px;aspect-ratio:16/9;object-fit:cover;width:100%}
 /* tickets */
 .tk{display:grid;gap:14px;margin-bottom:10px}
 .tcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer;box-shadow:var(--shadow);min-height:88px;transition:border-color .15s}
@@ -133,7 +142,7 @@ nav.bn button{border:0;background:none;min-height:var(--nav);display:flex;flex-d
 nav.bn svg{width:24px;height:24px}
 nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
 .foot{font-size:12px;color:var(--sub);margin:30px 2px 10px}
-@media (min-width:720px){.tl::before{left:21px}.box{padding:14px 18px}.tk{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
+@media (min-width:720px){.tl::before{left:21px}.tk{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -233,7 +242,7 @@ function render(){
     <p class="credit">照片：<a href="${esc(d.hero.page)}" target="_blank" rel="noopener">${esc(d.hero.credit)}</a></p>
     <p class="lead">${esc(d.lead)}</p>
     <div class="meta"><span class="tag p">${ICON.train}${esc(d.pass)}</span>${d.stay?`<span class="tag">${ICON.bed}${esc(d.stay)}</span>`:''}</div>
-    <ol class="tl">${d.spots.map(s=>`<li class="sp${s.time?' timed':''}"><div class="dot"><span></span></div><div class="box"><div class="hd">${s.time?`<span class="tm">${esc(s.time)}</span>`:''}<span class="slot">${esc(s.slot)}</span><h4>${esc(s.name)}</h4></div>${s.note?`<p>${esc(s.note)}</p>`:''}${s.photo?`<figure><img src="${esc(s.photo.src)}" alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer"><figcaption class="credit"><a href="${esc(s.photo.page)}" target="_blank" rel="noopener">${esc(s.photo.credit)}</a></figcaption></figure>`:''}</div></li>`).join('')}</ol>
+    <ol class="tl">${d.spots.map(s=>{const head=`<span class="when">${s.time?`<span class="tm">${esc(s.time)}</span>`:`<span class="slot">${esc(s.slot)}</span>`}</span><span class="what"><h4>${esc(s.name)}</h4>${s.brief?`<span class="brief">${esc(s.brief)}</span>`:''}</span>`;const more=s.note||s.photo;return `<li class="sp${s.time?' timed':''}"><div class="dot"><span></span></div>${more?`<details class="box"><summary>${head}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="more">${s.note?`<p>${esc(s.note)}</p>`:''}${s.photo?`<figure><img src="${esc(s.photo.src)}" alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer"><figcaption class="credit"><a href="${esc(s.photo.page)}" target="_blank" rel="noopener">${esc(s.photo.credit)}</a></figcaption></figure>`:''}</div></details>`:`<div class="box"><div class="row1">${head}</div></div>`}</li>`}).join('')}</ol>
   </article>`).join('');
   TIX=D.tickets;
   $('#tk').innerHTML=TIX.map((t,i)=>`<button class="tcard" type="button" data-i="${i}"><img src="${t.img}" alt=""><span><b>${esc(t.label)}</b><i>${esc(t.day)}</i></span><span class="arr" aria-hidden="true">›</span></button>`).join('');
@@ -257,7 +266,7 @@ function route(){
 function markChip(){
   let cur=1;
   for(const d of D.days){const el=document.getElementById('day-'+d.n);if(el&&el.getBoundingClientRect().top<innerHeight*0.45) cur=d.n}
-  document.querySelectorAll('.chip').forEach(c=>{const on=+c.dataset.n===cur;c.setAttribute('aria-current',on);if(on&&c.dataset.on!=='1'){c.scrollIntoView({inline:'nearest',block:'nearest'})}c.dataset.on=on?'1':'0'});
+  document.querySelectorAll('.chip').forEach(c=>{const on=+c.dataset.n===cur;c.setAttribute('aria-current',on);if(on&&c.dataset.on!=='1'){const bar=$('#chips');const l=c.offsetLeft-bar.offsetLeft,r=l+c.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l-8;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth+8}c.dataset.on=on?'1':'0'});
 }
 function openV(i){vi=(i+TIX.length)%TIX.length;$('#vt').textContent=TIX[vi].label;$('#vimg').src=TIX[vi].img;$('#vimg').alt=TIX[vi].label;const d=$('#viewer');if(!d.open)d.showModal();$('.vbody').scrollTop=0}
 
