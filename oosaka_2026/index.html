@@ -117,6 +117,7 @@ details[open] summary{border-bottom:1px dashed var(--line);border-radius:14px 14
 .notice{background:var(--ver-soft);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0 16px}
 dialog#viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#fff;color:#111}
 dialog#viewer::backdrop{background:#000}
+.vnote{margin:.6rem 1rem 0;font-size:.95rem;line-height:1.5;color:#333}.vnote a{color:#1f3a5f;font-weight:600}
 .vbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#fff;border-bottom:1px solid #e5e5e5;z-index:2}
 .vbar b{flex:1;font-size:16px;line-height:1.3}
 .vbtn{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #d8d8d8;background:#fff;cursor:pointer;font-size:15px;padding:0 12px}
@@ -189,6 +190,13 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
       <h2 class="sec">12/18 關西機場換周遊券</h2>
       <div class="steps" id="kix"></div>
       <p class="credit">照片：JR 西日本「抵達關西國際機場之後，前往 JR 關西機場站」。</p>
+      <h2 class="sec">售票機：兌換周遊券（領票）</h2>
+      <div class="notice">找有<b>護照標誌</b>的綠色售票機。每個人各自掃自己的兌換券 QR＋自己的護照；開始使用日一定選 <b>12/22</b>。</div>
+      <div class="steps" id="jrx"></div>
+      <h2 class="sec">售票機：劃指定席</h2>
+      <div class="notice">要劃的位：<b>12/24 はしだて1号（去）、はしだて8号（回）</b>、<b>12/26 はるか（京都 → 關西機場）</b>。三張周遊券一起插，座位會排在一起。售票機每張周遊券最多劃 6 次，第 7 次起要去綠色窗口。</div>
+      <div class="steps" id="jrs"></div>
+      <p class="credit">畫面：JR 西日本「售票機的使用方法」。</p>
     </section>
     <section class="view" id="v-info" aria-label="資訊">
       <h2 class="sec">航班</h2><div id="fl"></div>
@@ -208,7 +216,7 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
 
 <dialog id="viewer" aria-labelledby="vt">
   <div class="vbar"><button class="vbtn" id="vprev" type="button" aria-label="上一張">‹</button><b id="vt"></b><button class="vbtn" id="vnext" type="button" aria-label="下一張">›</button><button class="vbtn" id="vclose" type="button">關閉</button></div>
-  <div class="vbody"><img id="vimg" alt=""><p class="vhint">出示時把螢幕亮度調到最高。</p></div>
+  <div class="vbody"><img id="vimg" alt=""><p class="vnote" id="vnote"></p><p class="vhint">出示時把螢幕亮度調到最高。</p></div>
 </dialog>
 
 <script>
@@ -247,7 +255,10 @@ function render(){
   TIX=D.tickets;
   $('#tk').innerHTML=TIX.map((t,i)=>`<button class="tcard" type="button" data-i="${i}"><img src="${t.img}" alt=""><span><b>${esc(t.label)}</b><i>${esc(t.day)}</i></span><span class="arr" aria-hidden="true">›</span></button>`).join('');
   $('#passes').innerHTML=D.passes.map(p=>`<div class="card"><span class="d">${esc(p.days)}</span><h4>${esc(p.name)}</h4><p>${esc(p.how)}</p>${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener">打開南海デジタルきっぷ</a></p>`:''}</div>`).join('');
-  $('#kix').innerHTML=D.kix.map(k=>`<div class="step"><img src="${k.img}" alt="${esc(k.title)}" loading="lazy"><div><h4>${esc(k.title)}</h4><p>${esc(k.text)}</p></div></div>`).join('');
+  const stepHtml=k=>`<div class="step"><img src="${k.img}" alt="${esc(k.title)}" loading="lazy"><div><h4>${esc(k.title)}</h4><p>${esc(k.text)}</p></div></div>`;
+  $('#kix').innerHTML=D.kix.map(stepHtml).join('');
+  $('#jrx').innerHTML=(D.jrx||[]).map(stepHtml).join('');
+  $('#jrs').innerHTML=(D.jrs||[]).map(stepHtml).join('');
   $('#fl').innerHTML=D.info.flights.map(f=>`<div class="card"><span class="d">${esc(f[0])}・${esc(f[1])}</span><h4>${esc(f[2])}</h4><p>${esc(f[3])}</p><p>${esc(f[4])}</p></div>`).join('');
   $('#st').innerHTML=D.info.stays.map(s=>`<div class="card"><span class="d">${esc(s[0])}</span><h4>${esc(s[1])}</h4><p>${ICON.pin.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')} ${esc(s[2])}</p><p>${esc(s[3])}</p></div>`).join('');
 }
@@ -268,7 +279,7 @@ function markChip(){
   for(const d of D.days){const el=document.getElementById('day-'+d.n);if(el&&el.getBoundingClientRect().top<innerHeight*0.45) cur=d.n}
   document.querySelectorAll('.chip').forEach(c=>{const on=+c.dataset.n===cur;c.setAttribute('aria-current',on);if(on&&c.dataset.on!=='1'){const bar=$('#chips');const l=c.offsetLeft-bar.offsetLeft,r=l+c.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l-8;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth+8}c.dataset.on=on?'1':'0'});
 }
-function openV(i){vi=(i+TIX.length)%TIX.length;$('#vt').textContent=TIX[vi].label;$('#vimg').src=TIX[vi].img;$('#vimg').alt=TIX[vi].label;const d=$('#viewer');if(!d.open)d.showModal();$('.vbody').scrollTop=0}
+function openV(i){vi=(i+TIX.length)%TIX.length;$('#vt').textContent=TIX[vi].label;$('#vimg').src=TIX[vi].img;$('#vimg').alt=TIX[vi].label;const t=TIX[vi];$('#vnote').innerHTML=(t.note?esc(t.note):'')+(t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener">開啟原始憑證</a>`:'');const d=$('#viewer');if(!d.open)d.showModal();$('.vbody').scrollTop=0}
 
 async function unlock(person,pw,quiet){
   $('#go').disabled=true;$('#err').textContent=quiet?'':'解鎖中…';
