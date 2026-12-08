@@ -117,6 +117,7 @@ details[open] summary{border-bottom:1px dashed var(--line);border-radius:14px 14
 .notice{background:var(--ver-soft);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0 16px}
 dialog#viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#fff;color:#111}
 dialog#viewer::backdrop{background:#000}
+.kbd{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.kbd th,.kbd td{border:1px solid var(--line);padding:4px 6px;text-align:left}.kbd b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px}
 .vnote{margin:.6rem 1rem 0;font-size:.95rem;line-height:1.5;color:#333}.vnote a{color:#1f3a5f;font-weight:600}
 .vbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#fff;border-bottom:1px solid #e5e5e5;z-index:2}
 .vbar b{flex:1;font-size:16px;line-height:1.3}
@@ -197,7 +198,12 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
       <div class="steps scr" id="jrx"></div>
       <p class="credit">畫面：JR 西日本官網「售票機的使用方法」。</p>
       <h2 class="sec">售票機：劃指定席</h2>
-      <div class="notice">要劃的位：<b>12/24 はしだて1号（去）、はしだて8号（回）</b>、<b>12/26 はるか（京都 → 關西機場）</b>。三張周遊券一起插，座位會排在一起。售票機每張周遊券最多劃 6 次，第 7 次起要去綠色窗口。</div>
+      <div class="notice">要劃的位（鍵盤打拼音，不用打「-」和空格）：
+<table class="kbd"><tr><th>日期・時間</th><th>列車</th><th>出發站</th><th>到達站</th></tr>
+<tr><td>12/24 08:38</td><td>はしだて1号（去）</td><td><b>KYOTO</b></td><td><b>AMANOHASHIDATE</b></td></tr>
+<tr><td>12/24 18:09</td><td>はしだて8号（回）</td><td><b>AMANOHASHIDATE</b></td><td><b>KYOTO</b></td></tr>
+<tr><td>12/26 10:30</td><td>はるか（去機場）</td><td><b>KYOTO</b></td><td><b>KANSAIAIRPORT</b></td></tr></table>
+出發站會先自動填成「本站」。我們在<b>關西機場站</b>劃位，所以三段的出發站都要按「變更」改掉；日期、時間也記得改，時間打四位數（例：0838）。三張周遊券一起插，座位會排在一起。每張周遊券在售票機最多劃 6 次，第 7 次起要去綠色窗口。</div>
       <div class="steps vid" id="jrs"></div>
       <p class="credit">畫面：JR 西日本 YouTube「售票機的指定座席操作指南」（1080p 截圖）。</p>
     </section>
