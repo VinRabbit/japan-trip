@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f3c6b">
+<title>大阪・京都 9日遊 旅行手冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* Design: Japanese travel guidebook. Washi paper ground, indigo (藍) + vermilion (朱, torii) accent.
+   Serif headings (Noto Serif TC), sans body (Noto Sans TC). Mobile first, bottom nav ≤5,
+   44px targets, visible focus, reduced-motion respected, light/dark. */
+:root{
+  --paper:#f6f1e7;--card:#fffdf8;--ink:#1f2a37;--sub:#5b6573;--line:#e3d9c6;
+  --indigo:#1f3c6b;--indigo-2:#2d5591;--ver:#c63f2b;--ver-soft:#f6e1da;--gold:#9a7326;
+  --shadow:0 1px 2px rgba(31,42,55,.06),0 6px 18px rgba(31,42,55,.08);
+  --radius:16px;--nav:64px;
+  --serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--paper:#10161e;--card:#18212c;--ink:#ece6da;--sub:#a9b2bd;--line:#2a3542;--indigo:#9db8e6;--indigo-2:#b9cdef;--ver:#ff7a62;--ver-soft:#3a211c;--gold:#d8b263;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--indigo)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ver);outline-offset:2px;border-radius:8px}
+.wave{background-color:var(--indigo);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.4'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='12'/%3E%3Ccircle cx='0' cy='28' r='26'/%3E%3Ccircle cx='0' cy='28' r='19'/%3E%3Ccircle cx='0' cy='28' r='12'/%3E%3Ccircle cx='56' cy='28' r='26'/%3E%3Ccircle cx='56' cy='28' r='19'/%3E%3Ccircle cx='56' cy='28' r='12'/%3E%3C/g%3E%3C/svg%3E")}
+/* ---------- login ---------- */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px;color:#fff}
+.lg{width:min(420px,100%);background:rgba(10,22,44,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:28px 22px}
+.lg .seal{width:56px;height:56px;border-radius:12px;background:var(--ver);display:grid;place-items:center;font:900 26px/1 var(--serif);color:#fff;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.lg h1{font:900 30px/1.2 var(--serif);margin:0 0 6px;letter-spacing:.02em}
+.lg p{margin:0 0 20px;opacity:.9;font-size:15px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.who label{position:relative}
+.who input{position:absolute;opacity:0}
+.who span{display:grid;place-items:center;min-height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.who input:checked+span{background:#fff;color:var(--indigo);border-color:#fff}
+.who input:focus-visible+span{outline:3px solid #ffb4a6;outline-offset:2px}
+.fld{display:block;font-size:14px;margin-bottom:6px;opacity:.9}
+.pw{width:100%;min-height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;padding:0 14px;font-size:16px}
+.pw::placeholder{color:rgba(255,255,255,.6)}
+.rem{display:flex;gap:8px;align-items:center;font-size:14px;margin:12px 0 16px;min-height:32px;cursor:pointer}
+.rem input{width:20px;height:20px;accent-color:var(--ver)}
+.go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--ver);color:#fff;font-weight:700;font-size:17px;cursor:pointer;transition:filter .15s}
+.go:hover{filter:brightness(1.07)}.go:disabled{opacity:.6;cursor:wait}
+.err{min-height:22px;margin-top:10px;color:#ffc9bf;font-size:14px}
+/* ---------- app shell ---------- */
+#app{display:none;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 8px)}
+header.top{color:#fff;padding:calc(16px + env(safe-area-inset-top)) max(4vw,16px) 18px}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+.top h1{font:900 22px/1.2 var(--serif);margin:0}
+.top small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+.out{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+.view{display:none}.view.on{display:block}
+h2.sec{font:900 24px/1.3 var(--serif);margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var(--ver)}
+/* day chips */
+.chips{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:8px;overflow-x:auto;padding:12px 2px 10px;margin:0 -2px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;min-width:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:4px 10px;cursor:pointer;text-align:center;line-height:1.2;transition:border-color .15s,background .15s}
+.chip b{display:block;font-size:15px}.chip i{font-style:normal;font-size:12px;color:var(--sub)}
+.chip[aria-current=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.chip[aria-current=true] i{color:rgba(255,255,255,.8)}
+.chip.today::after{content:"今天";display:block;font-size:11px;color:var(--ver);font-weight:700}
+.chip[aria-current=true].today::after{color:#ffd2c9}
+/* day */
+.day{margin:22px 0 34px;scroll-margin-top:80px}
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9;background:var(--line);box-shadow:var(--shadow)}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .cap{position:absolute;inset:auto 0 0 0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(8,14,26,.82),rgba(8,14,26,0));color:#fff}
+.hero .no{display:inline-block;background:var(--ver);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.hero h3{font:900 clamp(24px,6vw,34px)/1.15 var(--serif);margin:0;text-wrap:balance}
+.hero .dt{font-size:14px;opacity:.92;margin-top:4px}
+.credit{font-size:11px;color:var(--sub);margin:6px 2px 0}
+.credit a{color:inherit}
+.lead{font-size:16px;margin:14px 2px 10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:999px;padding:5px 11px;background:var(--card);border:1px solid var(--line)}
+.tag svg{width:15px;height:15px;flex:none}
+.tag.p{background:var(--ver-soft);border-color:transparent;color:var(--ink)}
+/* timeline */
+.tl{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.sp{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:8px 0}
+.dot{width:44px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:1}
+.dot span{width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--indigo);margin-top:6px}
+.sp.timed .dot span{border-color:var(--ver);background:var(--ver)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.box summary,.box .row1{display:flex;gap:12px;align-items:center;padding:10px 12px;min-height:56px;list-style:none;cursor:pointer;border-radius:14px}
+.box .row1{cursor:default}
+.box summary::-webkit-details-marker{display:none}
+.when{flex:none;width:48px;text-align:center}
+.slot{font-size:13px;color:var(--sub);white-space:nowrap}
+.tm{font:700 15px/1 var(--sans);color:var(--ver);white-space:nowrap;font-variant-numeric:tabular-nums}
+.what{flex:1;min-width:0}
+.box h4{margin:0;font-size:16px;line-height:1.35}
+.brief{display:block;font-size:13px;color:var(--sub);line-height:1.4;margin-top:2px}
+.chev{flex:none;width:20px;height:20px;color:var(--sub);transition:transform .2s}
+details[open] .chev{transform:rotate(180deg)}
+details[open] summary{border-bottom:1px dashed var(--line);border-radius:14px 14px 0 0}
+.more{padding:4px 14px 14px}
+.box p{margin:8px 0 0;font-size:15px;color:var(--ink);white-space:pre-line}
+.box figure{margin:10px 0 0}.tl{margin-top:12px}.sp{padding:5px 0}.dot span{margin-top:20px}.box figure img{border-radius:10px;aspect-ratio:16/9;object-fit:cover;width:100%}
+/* tickets */
+.tk{display:grid;gap:14px;margin-bottom:10px}
+.tcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer;box-shadow:var(--shadow);min-height:88px;transition:border-color .15s}
+.tcard:hover{border-color:var(--indigo-2)}
+.tcard img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);background:#fff;flex:none}
+.tcard b{display:block;font-size:16px}.tcard i{font-style:normal;font-size:13px;color:var(--sub)}
+.tcard .arr{margin-left:auto;flex:none;color:var(--sub)}
+.notice{background:var(--ver-soft);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0 16px}
+dialog#viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#fff;color:#111}
+dialog#viewer::backdrop{background:#000}
+.kbd{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.kbd th,.kbd td{border:1px solid var(--line);padding:4px 6px;text-align:left}.kbd b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.vnote{margin:.6rem 1rem 0;font-size:.95rem;line-height:1.5;color:#333}.vnote a{color:#1f3a5f;font-weight:600}
+.vbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#fff;border-bottom:1px solid #e5e5e5;z-index:2}
+.vbar b{flex:1;font-size:16px;line-height:1.3}
+.vbtn{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #d8d8d8;background:#fff;cursor:pointer;font-size:15px;padding:0 12px}
+.vbody{overflow:auto;height:calc(100% - 62px);padding:10px}
+.vbody img{width:100%;max-width:760px;margin:0 auto;background:#fff}
+.vhint{text-align:center;font-size:13px;color:#555;margin:10px 0 24px}
+/* passes + info */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.card h4{margin:0 0 4px;font-size:17px}.card .d{color:var(--ver);font-weight:700;font-size:14px}
+.card p{margin:6px 0 0;font-size:15px;color:var(--sub)}
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.step img{width:100%;aspect-ratio:1020/448;object-fit:cover}
+.steps.scr .step img{aspect-ratio:4/3;object-fit:contain;background:#fff}
+.steps.vid .step img{aspect-ratio:16/9;object-fit:contain;background:#fff}
+.step div{padding:10px 14px 14px}
+.step h4{margin:0;font-size:16px;counter-increment:s}.step h4::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;font-size:13px;margin-right:8px}
+.step p{margin:4px 0 0;font-size:14px;color:var(--sub)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td:first-child{color:var(--sub);white-space:nowrap;width:6.5em}
+/* bottom nav */
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.bn button{border:0;background:none;min-height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--sub);cursor:pointer}
+nav.bn svg{width:24px;height:24px}
+nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
+.foot{font-size:12px;color:var(--sub);margin:30px 2px 10px}
+@media (min-width:720px){.tl::before{left:21px}.tk{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section id="login" class="wave" aria-labelledby="lt">
+  <form class="lg" id="lf" autocomplete="on">
+    <div class="seal" aria-hidden="true">旅</div>
+    <h1 id="lt">大阪・京都 9日遊</h1>
+    <p>2026.12.18 – 12.26　旅行手冊</p>
+    <span class="fld" id="whol">你是誰</span>
+    <div class="who" role="radiogroup" aria-labelledby="whol">
+      <label><input type="radio" name="who" value="vincent" checked><span>Vincent</span></label>
+      <label><input type="radio" name="who" value="chris"><span>Chris</span></label>
+      <label><input type="radio" name="who" value="fish"><span>Fish</span></label>
+    </div>
+    <label class="fld" for="pw">密碼</label>
+    <input class="pw" id="pw" type="password" name="password" autocomplete="current-password" placeholder="輸入密碼" required>
+    <label class="rem"><input type="checkbox" id="rem"> 在這台手機記住我</label>
+    <button class="go" id="go" type="submit">打開手冊</button>
+    <div class="err" id="err" role="alert" aria-live="polite"></div>
+  </form>
+</section>
+
+<div id="app">
+  <header class="top wave">
+    <div class="row">
+      <div><h1>大阪・京都 9日遊</h1><small id="hi"></small></div>
+      <button class="out" id="out" type="button">登出</button>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="v-plan" aria-label="行程">
+      <div class="chips" id="chips" role="tablist" aria-label="選擇日期"></div>
+      <div id="days"></div>
+    </section>
+    <section class="view" id="v-tix" aria-label="我的票券">
+      <h2 class="sec">我的票券</h2>
+      <div class="notice">點開票券給工作人員看完整畫面。<b>USJ 的票不能只截 QR code</b>，要出示整張票面。南海ラピート只能在南海網站上出示。</div>
+      <div class="tk" id="tk"></div>
+    </section>
+    <section class="view" id="v-pass" aria-label="交通">
+      <h2 class="sec">交通與票券總覽</h2>
+      <div id="passes"></div>
+      <h2 class="sec">12/18 關西機場換周遊券</h2>
+      <div class="steps" id="kix"></div>
+      <p class="credit">照片：JR 西日本「抵達關西國際機場之後，前往 JR 關西機場站」。</p>
+      <h2 class="sec">售票機：兌換周遊券（領票）</h2>
+      <div class="notice">找有<b>護照標誌</b>的綠色售票機。每個人各自掃自己的兌換券 QR＋自己的護照；開始使用日一定選 <b>12/22</b>。</div>
+      <div class="steps scr" id="jrx"></div>
+      <p class="credit">畫面：JR 西日本官網「售票機的使用方法」。</p>
+      <h2 class="sec">售票機：劃指定席</h2>
+      <div class="notice">要劃的位（鍵盤打拼音，不用打「-」和空格）：
+<table class="kbd"><tr><th>日期・時間</th><th>列車</th><th>出發站</th><th>到達站</th></tr>
+<tr><td>12/24 08:38</td><td>はしだて1号（去）</td><td><b>KYOTO</b></td><td><b>AMANOHASHIDATE</b></td></tr>
+<tr><td>12/24 18:09</td><td>はしだて8号（回）</td><td><b>AMANOHASHIDATE</b></td><td><b>KYOTO</b></td></tr>
+<tr><td>12/26 10:30</td><td>はるか（去機場）</td><td><b>KYOTO</b></td><td><b>KANSAIAIRPORT</b></td></tr></table>
+出發站會先自動填成「本站」。我們在<b>關西機場站</b>劃位，所以三段的出發站都要按「變更」改掉；日期、時間也記得改，時間打四位數（例：0838）。三張周遊券一起插，座位會排在一起。每張周遊券在售票機最多劃 6 次，第 7 次起要去綠色窗口。</div>
+      <div class="steps vid" id="jrs"></div>
+      <p class="credit">畫面：JR 西日本 YouTube「售票機的指定座席操作指南」（1080p 截圖）。</p>
+    </section>
+    <section class="view" id="v-info" aria-label="資訊">
+      <h2 class="sec">航班</h2><div id="fl"></div>
+      <h2 class="sec">住宿</h2><div id="st"></div>
+      <h2 class="sec">緊急電話（日本）</h2>
+      <div class="card"><table class="t"><tr><td>報警</td><td><a href="tel:110">110</a></td></tr><tr><td>救護車／火警</td><td><a href="tel:119">119</a></td></tr></table></div>
+      <p class="foot">景點照片來自 Wikimedia Commons，依各照片標示之授權使用。手冊內容最後更新：<span id="built"></span>。</p>
+    </section>
+  </main>
+  <nav class="bn" aria-label="主選單">
+    <button type="button" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>行程</button>
+    <button type="button" data-v="tix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>我的票券</button>
+    <button type="button" data-v="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l2-4M16 21l-2-4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/></svg>交通</button>
+    <button type="button" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>資訊</button>
+  </nav>
+</div>
+
+<dialog id="viewer" aria-labelledby="vt">
+  <div class="vbar"><button class="vbtn" id="vprev" type="button" aria-label="上一張">‹</button><b id="vt"></b><button class="vbtn" id="vnext" type="button" aria-label="下一張">›</button><button class="vbtn" id="vclose" type="button">關閉</button></div>
+  <div class="vbody"><img id="vimg" alt=""><p class="vnote" id="vnote"></p><p class="vhint">出示時把螢幕亮度調到最高。</p></div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ICON={train:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l2-4M16 21l-2-4"/></svg>',bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>',pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'};
+let D=null, TIX=[], vi=0;
+
+async function decrypt(person,pw){
+  const r=await fetch('data/'+person+'.json',{cache:'no-store'});
+  if(!r.ok) throw new Error('load');
+  const e=await r.json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:e.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.i)},key,b64(e.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+
+function todayKey(){const n=new Date();const jp=new Date(n.getTime()+(n.getTimezoneOffset()+540)*60000);return (jp.getMonth()+1)+'/'+String(jp.getDate()).padStart(2,'0')}
+
+function render(){
+  $('#hi').textContent=D.person+' 的手冊・2026.12.18 – 12.26';
+  $('#built').textContent=D.built;
+  const tk=todayKey();
+  $('#chips').innerHTML=D.days.map(d=>`<button class="chip${d.date===tk?' today':''}" type="button" role="tab" data-n="${d.n}" aria-current="false"><b>Day ${d.n}</b><i>${esc(d.date)}（${esc(d.dow)}）</i></button>`).join('');
+  $('#days').innerHTML=D.days.map(d=>`<article class="day" id="day-${d.n}" aria-labelledby="dh${d.n}">
+    <div class="hero"><img src="${esc(d.hero.src)}" alt="${esc(d.title)}" loading="${d.n<3?'eager':'lazy'}" referrerpolicy="no-referrer"><div class="cap"><span class="no">Day ${d.n}・${esc(d.city)}</span><h3 id="dh${d.n}">${esc(d.title)}</h3><div class="dt">${esc(d.date)}（${esc(d.dow)}）</div></div></div>
+    <p class="credit">照片：<a href="${esc(d.hero.page)}" target="_blank" rel="noopener">${esc(d.hero.credit)}</a></p>
+    <p class="lead">${esc(d.lead)}</p>
+    <div class="meta"><span class="tag p">${ICON.train}${esc(d.pass)}</span>${d.stay?`<span class="tag">${ICON.bed}${esc(d.stay)}</span>`:''}</div>
+    <ol class="tl">${d.spots.map(s=>{const head=`<span class="when">${s.time?`<span class="tm">${esc(s.time)}</span>`:`<span class="slot">${esc(s.slot)}</span>`}</span><span class="what"><h4>${esc(s.name)}</h4>${s.brief?`<span class="brief">${esc(s.brief)}</span>`:''}</span>`;const more=s.note||s.photo;return `<li class="sp${s.time?' timed':''}"><div class="dot"><span></span></div>${more?`<details class="box"><summary>${head}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="more">${s.note?`<p>${esc(s.note)}</p>`:''}${s.photo?`<figure><img src="${esc(s.photo.src)}" alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer"><figcaption class="credit"><a href="${esc(s.photo.page)}" target="_blank" rel="noopener">${esc(s.photo.credit)}</a></figcaption></figure>`:''}</div></details>`:`<div class="box"><div class="row1">${head}</div></div>`}</li>`}).join('')}</ol>
+  </article>`).join('');
+  TIX=D.tickets;
+  $('#tk').innerHTML=TIX.map((t,i)=>`<button class="tcard" type="button" data-i="${i}"><img src="${t.img}" alt=""><span><b>${esc(t.label)}</b><i>${esc(t.day)}</i></span><span class="arr" aria-hidden="true">›</span></button>`).join('');
+  $('#passes').innerHTML=D.passes.map(p=>`<div class="card"><span class="d">${esc(p.days)}</span><h4>${esc(p.name)}</h4><p>${esc(p.how)}</p>${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener">打開南海デジタルきっぷ</a></p>`:''}</div>`).join('');
+  const stepHtml=k=>`<div class="step"><img src="${k.img}" alt="${esc(k.title)}" loading="lazy"><div><h4>${esc(k.title)}</h4><p>${esc(k.text)}</p></div></div>`;
+  $('#kix').innerHTML=D.kix.map(stepHtml).join('');
+  $('#jrx').innerHTML=(D.jrx||[]).map(stepHtml).join('');
+  $('#jrs').innerHTML=(D.jrs||[]).map(stepHtml).join('');
+  $('#fl').innerHTML=D.info.flights.map(f=>`<div class="card"><span class="d">${esc(f[0])}・${esc(f[1])}</span><h4>${esc(f[2])}</h4><p>${esc(f[3])}</p><p>${esc(f[4])}</p></div>`).join('');
+  $('#st').innerHTML=D.info.stays.map(s=>`<div class="card"><span class="d">${esc(s[0])}</span><h4>${esc(s[1])}</h4><p>${ICON.pin.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')} ${esc(s[2])}</p><p>${esc(s[3])}</p></div>`).join('');
+}
+
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav.bn button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  if(v!=='plan') scrollTo(0,0);
+}
+function route(){
+  const h=location.hash.slice(1);
+  const m=h.match(/^day-(\d)$/);
+  if(m){show('plan');const el=document.getElementById(h);if(el) el.scrollIntoView();return}
+  show(['tix','pass','info'].includes(h)?h:'plan');
+}
+function markChip(){
+  let cur=1;
+  for(const d of D.days){const el=document.getElementById('day-'+d.n);if(el&&el.getBoundingClientRect().top<innerHeight*0.45) cur=d.n}
+  document.querySelectorAll('.chip').forEach(c=>{const on=+c.dataset.n===cur;c.setAttribute('aria-current',on);if(on&&c.dataset.on!=='1'){const bar=$('#chips');const l=c.offsetLeft-bar.offsetLeft,r=l+c.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l-8;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth+8}c.dataset.on=on?'1':'0'});
+}
+function openV(i){vi=(i+TIX.length)%TIX.length;$('#vt').textContent=TIX[vi].label;$('#vimg').src=TIX[vi].img;$('#vimg').alt=TIX[vi].label;const t=TIX[vi];$('#vnote').innerHTML=(t.note?esc(t.note):'')+(t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener">開啟原始憑證</a>`:'');const d=$('#viewer');if(!d.open)d.showModal();$('.vbody').scrollTop=0}
+
+async function unlock(person,pw,quiet){
+  $('#go').disabled=true;$('#err').textContent=quiet?'':'解鎖中…';
+  try{
+    D=await decrypt(person,pw);
+    if($('#rem').checked||quiet){store.set('h_who',person);store.set('h_pw',pw)}
+    render();$('#login').style.display='none';$('#app').style.display='block';
+    if(!location.hash){const t=D.days.find(d=>d.date===todayKey());if(t) location.hash='day-'+t.n}
+    route();markChip();
+  }catch(e){
+    $('#err').textContent=e.message==='load'?'讀取失敗，請檢查網路後再試一次。':'密碼不對，請再試一次。';
+    if(quiet){store.del('h_pw')}
+  }finally{$('#go').disabled=false}
+}
+
+$('#lf').addEventListener('submit',e=>{e.preventDefault();unlock(document.querySelector('input[name=who]:checked').value,$('#pw').value,false)});
+$('#out').addEventListener('click',()=>{store.del('h_pw');D=null;location.hash='';location.reload()});
+document.querySelectorAll('nav.bn button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v==='plan'?'':b.dataset.v;if(b.dataset.v==='plan')route()}));
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;history.replaceState(null,'','#day-'+c.dataset.n);document.getElementById('day-'+c.dataset.n).scrollIntoView()});
+$('#tk').addEventListener('click',e=>{const c=e.target.closest('.tcard');if(c)openV(+c.dataset.i)});
+$('#vclose').addEventListener('click',()=>$('#viewer').close());
+$('#vprev').addEventListener('click',()=>openV(vi-1));
+$('#vnext').addEventListener('click',()=>openV(vi+1));
+addEventListener('hashchange',route);
+addEventListener('scroll',()=>{if(D&&$('#v-plan').classList.contains('on'))markChip()},{passive:true});
+
+const w=store.get('h_who'),p=store.get('h_pw');
+if(w){const r=document.querySelector(`input[name=who][value="${w}"]`);if(r)r.checked=true}
+if(w&&p){$('#rem').checked=true;unlock(w,p,true)}
+}
+</script>
+</body>
+</html>
