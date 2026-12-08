@@ -131,6 +131,7 @@ dialog#viewer::backdrop{background:#000}
 .steps{display:grid;gap:14px;counter-reset:s}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
 .step img{width:100%;aspect-ratio:1020/448;object-fit:cover}
+.steps.scr .step img{aspect-ratio:4/3;object-fit:contain;background:#fff}
 .step div{padding:10px 14px 14px}
 .step h4{margin:0;font-size:16px;counter-increment:s}.step h4::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;font-size:13px;margin-right:8px}
 .step p{margin:4px 0 0;font-size:14px;color:var(--sub)}
@@ -192,10 +193,10 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
       <p class="credit">照片：JR 西日本「抵達關西國際機場之後，前往 JR 關西機場站」。</p>
       <h2 class="sec">售票機：兌換周遊券（領票）</h2>
       <div class="notice">找有<b>護照標誌</b>的綠色售票機。每個人各自掃自己的兌換券 QR＋自己的護照；開始使用日一定選 <b>12/22</b>。</div>
-      <div class="steps" id="jrx"></div>
+      <div class="steps scr" id="jrx"></div>
       <h2 class="sec">售票機：劃指定席</h2>
       <div class="notice">要劃的位：<b>12/24 はしだて1号（去）、はしだて8号（回）</b>、<b>12/26 はるか（京都 → 關西機場）</b>。三張周遊券一起插，座位會排在一起。售票機每張周遊券最多劃 6 次，第 7 次起要去綠色窗口。</div>
-      <div class="steps" id="jrs"></div>
+      <div class="steps scr" id="jrs"></div>
       <p class="credit">畫面：JR 西日本「售票機的使用方法」。</p>
     </section>
     <section class="view" id="v-info" aria-label="資訊">
