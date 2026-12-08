@@ -18,6 +18,7 @@
   --indigo:#1f3c6b;--indigo-2:#2d5591;--ver:#c63f2b;--ver-soft:#f6e1da;--gold:#9a7326;
   --shadow:0 1px 2px rgba(31,42,55,.06),0 6px 18px rgba(31,42,55,.08);
   --radius:16px;--nav:64px;
+  --brand:#1f3c6b;--ver-fill:#b8381f; /* fixed fills under white text, same in light and dark */
   --serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{--paper:#10161e;--card:#18212c;--ink:#ece6da;--sub:#a9b2bd;--line:#2a3542;--indigo:#9db8e6;--indigo-2:#b9cdef;--ver:#ff7a62;--ver-soft:#3a211c;--gold:#d8b263;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}}
@@ -28,11 +29,11 @@ img{max-width:100%;display:block}
 a{color:var(--indigo)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ver);outline-offset:2px;border-radius:8px}
-.wave{background-color:var(--indigo);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.4'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='12'/%3E%3Ccircle cx='0' cy='28' r='26'/%3E%3Ccircle cx='0' cy='28' r='19'/%3E%3Ccircle cx='0' cy='28' r='12'/%3E%3Ccircle cx='56' cy='28' r='26'/%3E%3Ccircle cx='56' cy='28' r='19'/%3E%3Ccircle cx='56' cy='28' r='12'/%3E%3C/g%3E%3C/svg%3E")}
+.wave{background-color:var(--brand);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.4'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='12'/%3E%3Ccircle cx='0' cy='28' r='26'/%3E%3Ccircle cx='0' cy='28' r='19'/%3E%3Ccircle cx='0' cy='28' r='12'/%3E%3Ccircle cx='56' cy='28' r='26'/%3E%3Ccircle cx='56' cy='28' r='19'/%3E%3Ccircle cx='56' cy='28' r='12'/%3E%3C/g%3E%3C/svg%3E")}
 /* ---------- login ---------- */
 #login{min-height:100dvh;display:grid;place-items:center;padding:24px;color:#fff}
 .lg{width:min(420px,100%);background:rgba(10,22,44,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:28px 22px}
-.lg .seal{width:56px;height:56px;border-radius:12px;background:var(--ver);display:grid;place-items:center;font:900 26px/1 var(--serif);color:#fff;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.lg .seal{width:56px;height:56px;border-radius:12px;background:var(--ver-fill);display:grid;place-items:center;font:900 26px/1 var(--serif);color:#fff;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .lg h1{font:900 30px/1.2 var(--serif);margin:0 0 6px;letter-spacing:.02em}
 .lg p{margin:0 0 20px;opacity:.9;font-size:15px}
 .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -46,7 +47,7 @@ button{font:inherit;color:inherit}
 .pw::placeholder{color:rgba(255,255,255,.6)}
 .rem{display:flex;gap:8px;align-items:center;font-size:14px;margin:12px 0 16px;min-height:32px;cursor:pointer}
 .rem input{width:20px;height:20px;accent-color:var(--ver)}
-.go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--ver);color:#fff;font-weight:700;font-size:17px;cursor:pointer;transition:filter .15s}
+.go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--ver-fill);color:#fff;font-weight:700;font-size:17px;cursor:pointer;transition:filter .15s}
 .go:hover{filter:brightness(1.07)}.go:disabled{opacity:.6;cursor:wait}
 .err{min-height:22px;margin-top:10px;color:#ffc9bf;font-size:14px}
 /* ---------- app shell ---------- */
@@ -74,8 +75,8 @@ h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var
 .hero{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9;background:var(--line);box-shadow:var(--shadow)}
 .hero img{width:100%;height:100%;object-fit:cover}
 .hero .cap{position:absolute;inset:auto 0 0 0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(8,14,26,.82),rgba(8,14,26,0));color:#fff}
-.hero .no{display:inline-block;background:var(--ver);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:6px}
-.hero h3{font:900 clamp(24px,6vw,34px)/1.15 var(--serif);margin:0;text-wrap:balance}
+.hero .no{display:inline-block;background:var(--ver-fill);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.hero h2{font:900 clamp(24px,6vw,34px)/1.15 var(--serif);margin:0;text-wrap:balance}
 .hero .dt{font-size:14px;opacity:.92;margin-top:4px}
 .credit{font-size:11px;color:var(--sub);margin:6px 2px 0}
 .credit a{color:inherit}
@@ -99,7 +100,7 @@ h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var
 .slot{font-size:13px;color:var(--sub);white-space:nowrap}
 .tm{font:700 15px/1 var(--sans);color:var(--ver);white-space:nowrap;font-variant-numeric:tabular-nums}
 .what{flex:1;min-width:0}
-.box h4{margin:0;font-size:16px;line-height:1.35}
+.box h3{margin:0;font-size:16px;line-height:1.35}
 .brief{display:block;font-size:13px;color:var(--sub);line-height:1.4;margin-top:2px}
 .chev{flex:none;width:20px;height:20px;color:var(--sub);transition:transform .2s}
 details[open] .chev{transform:rotate(180deg)}
@@ -127,7 +128,7 @@ dialog#viewer::backdrop{background:#000}
 .vhint{text-align:center;font-size:13px;color:#555;margin:10px 0 24px}
 /* passes + info */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
-.card h4{margin:0 0 4px;font-size:17px}.card .d{color:var(--ver);font-weight:700;font-size:14px}
+.card h3{margin:0 0 4px;font-size:17px}.card .d{color:var(--ver);font-weight:700;font-size:14px}
 .card p{margin:6px 0 0;font-size:15px;color:var(--sub)}
 .steps{display:grid;gap:14px;counter-reset:s}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
@@ -135,7 +136,7 @@ dialog#viewer::backdrop{background:#000}
 .steps.scr .step img{aspect-ratio:4/3;object-fit:contain;background:#fff}
 .steps.vid .step img{aspect-ratio:16/9;object-fit:contain;background:#fff}
 .step div{padding:10px 14px 14px}
-.step h4{margin:0;font-size:16px;counter-increment:s}.step h4::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;font-size:13px;margin-right:8px}
+.step h3{margin:0;font-size:16px;counter-increment:s}.step h3::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;font-size:13px;margin-right:8px}
 .step p{margin:4px 0 0;font-size:14px;color:var(--sub)}
 table.t{width:100%;border-collapse:collapse;font-size:15px}
 table.t td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -147,11 +148,26 @@ nav.bn svg{width:24px;height:24px}
 nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
 .foot{font-size:12px;color:var(--sub);margin:30px 2px 10px}
 @media (min-width:720px){.tl::before{left:21px}.tk{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
+
+/* audit: tap targets, press feedback, dialog scroll containment, credits */
+.out{min-height:44px}
+.leg .eki{min-height:44px}
+table.t a[href^="tel:"]{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--ver-fill);color:#fff;font-weight:800;font-size:20px;text-decoration:none}
+.go,.chip,.eki,.out,.vbtn,.bn button,.who span,summary{transition:transform .12s ease,background-color .15s,filter .15s}
+.go:active,.chip:active,.eki:active,.out:active,.vbtn:active,.bn button:active,.who span:active{transform:scale(.97)}
+dialog#viewer{overscroll-behavior:contain}
+dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
+.credits{margin:28px 2px 8px;font-size:13px;color:var(--sub)}
+.credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.credits ul{margin:4px 0 0;padding-left:1.1em}
+.credits li{padding:0;line-height:1.4}
+.credits a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
+@media (prefers-reduced-motion:reduce){.go:active,.chip:active,.eki:active,.out:active,.vbtn:active,.bn button:active,.who span:active{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* transit legs */
 .legs{display:grid;gap:10px;margin:14px 0 4px}
-.legs h5 svg{width:16px;height:16px;flex:none}
-.legs h5{margin:0;font:700 15px/1.3 var(--sans);color:var(--sub);display:flex;align-items:center;gap:6px}
+.legs h3 svg{width:16px;height:16px;flex:none}
+.legs h3{margin:0;font:700 15px/1.3 var(--sans);color:var(--sub);display:flex;align-items:center;gap:6px}
 .leg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
 .leg .lh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .leg .lh b{font-size:16px}
@@ -160,7 +176,7 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
 .leg .nx{margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}
 .leg .nx b{color:var(--ver)}
 .leg .nt{font-size:13px;color:var(--sub);margin-top:2px}
-.leg .eki{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 14px;border-radius:10px;border:1.5px solid var(--indigo);color:var(--indigo);font-weight:700;font-size:14px;text-decoration:none}
+.leg .eki{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;border-radius:10px;border:1.5px solid var(--indigo);color:var(--indigo);font-weight:700;font-size:14px;text-decoration:none}
 .leg .eki:hover{background:var(--indigo);color:#fff}
 .empty{color:var(--sub);font-size:14px}
 [v-cloak]{display:none}
@@ -194,29 +210,31 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
   </header>
   <main>
     <section class="view" :class="{on:view==='plan'}" aria-label="行程">
-      <div class="chips" ref="chips" role="tablist" aria-label="選擇日期">
-        <button v-for="d in D.days" :key="d.n" class="chip" :class="{today:d.date===today}" type="button" role="tab" :data-n="d.n" :aria-current="String(cur===d.n)" @click="goDay(d.n)"><b>Day {{d.n}}</b><i>{{d.date}}（{{d.dow}}）</i></button>
-      </div>
+      <nav class="chips" ref="chips" aria-label="選擇日期">
+        <button v-for="d in D.days" :key="d.n" class="chip" :class="{today:d.date===today}" type="button" :data-n="d.n" :aria-current="cur===d.n?'location':'false'" @click="goDay(d.n)"><b>Day {{d.n}}</b><i>{{d.date}}（{{d.dow}}）</i></button>
+      </nav>
       <div>
         <article v-for="d in D.days" :key="d.n" class="day" :id="'day-'+d.n" :aria-labelledby="'dh'+d.n">
-          <div class="hero"><img :src="d.hero.src" :alt="d.title" :loading="d.n<3?'eager':'lazy'" referrerpolicy="no-referrer"><div class="cap"><span class="no">Day {{d.n}}・{{d.city}}</span><h3 :id="'dh'+d.n">{{d.title}}</h3><div class="dt">{{d.date}}（{{d.dow}}）</div></div></div>
-          <p class="credit">照片：<a :href="d.hero.page" target="_blank" rel="noopener">{{d.hero.credit}}</a></p>
+          <div class="hero"><img :src="d.hero.src" :alt="d.title" :loading="d.n<3?'eager':'lazy'" :fetchpriority="d.n===1?'high':null" referrerpolicy="no-referrer" @error="$event.target.style.visibility='hidden'"><div class="cap"><span class="no">Day {{d.n}}・{{d.city}}</span><h2 :id="'dh'+d.n">{{d.title}}</h2><div class="dt">{{d.date}}（{{d.dow}}）</div></div></div>
           <p class="lead">{{d.lead}}</p>
           <div class="meta"><span class="tag p"><span v-html="ICON.train" style="display:contents"></span>{{d.pass}}</span><span class="tag" v-if="d.stay"><span v-html="ICON.bed" style="display:contents"></span>{{d.stay}}</span></div>
           <ol class="tl">
             <li v-for="(s,i) in d.spots" :key="i" class="sp" :class="{timed:s.time}"><div class="dot"><span></span></div>
               <details class="box" v-if="s.note||s.photo"><summary><spot-head :s="s"></spot-head><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <div class="more"><p v-if="s.note">{{s.note}}</p><figure v-if="s.photo"><img :src="s.photo.src" :alt="s.name" loading="lazy" referrerpolicy="no-referrer"><figcaption class="credit"><a :href="s.photo.page" target="_blank" rel="noopener">{{s.photo.credit}}</a></figcaption></figure></div>
+                <div class="more"><p v-if="s.note">{{s.note}}</p><figure v-if="s.photo"><img :src="s.photo.src" :alt="s.name" loading="lazy" referrerpolicy="no-referrer"></figure></div>
               </details>
               <div class="box" v-else><div class="row1"><spot-head :s="s"></spot-head></div></div>
             </li>
           </ol>
           <div class="legs" v-if="legsOn(d.date).length">
-            <h5><span v-html="ICON.train" style="display:contents"></span>這天的交通</h5>
+            <h3><span v-html="ICON.train" style="display:contents"></span>這天的交通</h3>
             <transit-leg v-for="(l,i) in legsOn(d.date)" :key="i" :l="l" :now="now"></transit-leg>
           </div>
         </article>
       </div>
+      <details class="credits"><summary>照片來源（{{credits.length}} 張，Wikimedia Commons）</summary>
+        <ul><li v-for="(c,i) in credits" :key="i">{{c.name}}：<a :href="c.page" target="_blank" rel="noopener">{{c.credit}}</a></li></ul>
+      </details>
     </section>
 
     <section class="view" :class="{on:view==='tix'}" aria-label="我的票券">
@@ -232,7 +250,7 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
       <div class="legs" v-if="legsOn(today).length"><transit-leg v-for="(l,i) in legsOn(today)" :key="i" :l="l" :now="now"></transit-leg></div>
       <p class="empty" v-else>今天（日本時間 {{today}}）沒有排交通。旅行期間每天的交通也列在「行程」各天的最下面。</p>
       <h2 class="sec">交通與票券總覽</h2>
-      <div class="card" v-for="(p,i) in D.passes" :key="i"><span class="d">{{p.days}}</span><h4>{{p.name}}</h4><p>{{p.how}}</p><p v-if="p.link"><a :href="p.link" target="_blank" rel="noopener">打開南海デジタルきっぷ</a></p></div>
+      <div class="card" v-for="(p,i) in D.passes" :key="i"><span class="d">{{p.days}}</span><h3>{{p.name}}</h3><p>{{p.how}}</p><p v-if="p.link"><a :href="p.link" target="_blank" rel="noopener">打開南海デジタルきっぷ</a></p></div>
       <h2 class="sec">12/18 關西機場換周遊券</h2>
       <div class="steps"><guide-step v-for="(k,i) in D.kix" :key="i" :k="k"></guide-step></div>
       <p class="credit">照片：JR 西日本「抵達關西國際機場之後，前往 JR 關西機場站」。</p>
@@ -253,9 +271,9 @@ nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
 
     <section class="view" :class="{on:view==='info'}" aria-label="資訊">
       <h2 class="sec">航班</h2>
-      <div class="card" v-for="(f,i) in D.info.flights" :key="i"><span class="d">{{f[0]}}・{{f[1]}}</span><h4>{{f[2]}}</h4><p>{{f[3]}}</p><p>{{f[4]}}</p></div>
+      <div class="card" v-for="(f,i) in D.info.flights" :key="i"><span class="d">{{f[0]}}・{{f[1]}}</span><h3>{{f[2]}}</h3><p>{{f[3]}}</p><p>{{f[4]}}</p></div>
       <h2 class="sec">住宿</h2>
-      <div class="card" v-for="(s,i) in D.info.stays" :key="i"><span class="d">{{s[0]}}</span><h4>{{s[1]}}</h4><p><span v-html="ICON.pinS" style="display:contents"></span> {{s[2]}}</p><p>{{s[3]}}</p></div>
+      <div class="card" v-for="(s,i) in D.info.stays" :key="i"><span class="d">{{s[0]}}</span><h3>{{s[1]}}</h3><p><span v-html="ICON.pinS" style="display:contents"></span> {{s[2]}}</p><p>{{s[3]}}</p></div>
       <h2 class="sec">緊急電話（日本）</h2>
       <div class="card"><table class="t"><tr><td>報警</td><td><a href="tel:110">110</a></td></tr><tr><td>救護車／火警</td><td><a href="tel:119">119</a></td></tr></table></div>
       <p class="foot">景點照片來自 Wikimedia Commons，依各照片標示之授權使用。交通班次與票價來自駅探（ekitan.com）查詢結果，出發前請以「用駅探查」確認。手冊內容最後更新：{{D.built}}。</p>

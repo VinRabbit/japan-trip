@@ -44,11 +44,11 @@ const pad = n => String(n).padStart(2, '0');
 
 const SpotHead = {
   props: ['s'],
-  template: `<span class="when"><span class="tm" v-if="s.time">{{s.time}}</span><span class="slot" v-else>{{s.slot}}</span></span><span class="what"><h4>{{s.name}}</h4><span class="brief" v-if="s.brief">{{s.brief}}</span></span>`
+  template: `<span class="when"><span class="tm" v-if="s.time">{{s.time}}</span><span class="slot" v-else>{{s.slot}}</span></span><span class="what"><h3>{{s.name}}</h3><span class="brief" v-if="s.brief">{{s.brief}}</span></span>`
 };
 const GuideStep = {
   props: ['k'],
-  template: `<div class="step"><img :src="k.img" :alt="k.title" loading="lazy"><div><h4>{{k.title}}</h4><p>{{k.text}}</p></div></div>`
+  template: `<div class="step"><img :src="k.img" :alt="k.title" loading="lazy"><div><h3>{{k.title}}</h3><p>{{k.text}}</p></div></div>`
 };
 const TransitLeg = {
   props: ['l', 'now'],
@@ -89,7 +89,19 @@ createApp({
       nav: NAV, ICON
     };
   },
-  computed: { today() { return dayKey(this.now) } },
+  computed: {
+    today() { return dayKey(this.now) },
+    credits() {
+      if (!this.D) return [];
+      const out = [], seen = new Set();
+      for (const d of this.D.days) {
+        const add = (p, name) => { if (p && p.page && !seen.has(p.page)) { seen.add(p.page); out.push({ name, page: p.page, credit: p.credit }) } };
+        add(d.hero, 'Day ' + d.n + ' ' + d.title);
+        for (const s of d.spots || []) add(s.photo, s.name);
+      }
+      return out;
+    }
+  },
   methods: {
     legsOn(date) { return (this.D && this.D.legs || []).filter(l => l.date === date).sort((a, b) => toMin(a.plan || '00:00') - toMin(b.plan || '00:00')) },
     async unlock(person, pw, quiet) {
