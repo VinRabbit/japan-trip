@@ -313,7 +313,7 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
         <p class="mhint"><span class="lg-w"></span>步行<span class="lg-d"></span>開車<span class="lg-r"></span>大眾運輸（只畫直線）。每一段可以在下面切換交通方式，地圖上的線會跟著換；步行和開車的線與時間來自 OpenStreetMap，大眾運輸的班次和時間按「看 Google 即時路線」。圖釘字母對照清單，同一地點合併顯示（例：B·J）。</p>
         <ol class="mlist">
           <template v-for="(p,i) in mapStops(d.n)" :key="i">
-            <li class="mstop"><span class="mno">{{String.fromCharCode(65+i)}}</span><span class="nm">{{p.name}}<i v-if="p.t">{{p.t}}</i></span><a :href="placeUrl(p)" target="_blank" rel="noopener">在地圖上看</a></li>
+            <li class="mstop"><span class="mno">{{String.fromCharCode(65+i)}}</span><span class="nm">{{p.name}}<i v-if="p.t">{{p.t}}</i></span><a :href="placeUrl(p)" target="_blank" rel="noopener">{{p.q?'Google 地圖':'在地圖上看'}}</a></li>
             <map-seg v-if="mapSegs(d.n)[i]" :g="mapSegs(d.n)[i]" @mode="setMode(mapSegs(d.n)[i],$event)"></map-seg>
           </template>
         </ol>
@@ -344,6 +344,6 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
-<script src="app.js?v=20261209mode"></script>
+<script src="app.js?v=20261209gpid"></script>
 </body>
 </html>

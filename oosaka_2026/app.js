@@ -48,7 +48,11 @@ const ll = p => p.lat + ',' + p.lng;
 const distM = (a, b) => { const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) };
 const GM = 'https://www.google.com/maps';
 const embedDir = (pts, flg) => GM + '?saddr=' + ll(pts[0]) + '&daddr=' + pts.slice(1).map(ll).join('+to:') + (flg ? '&dirflg=' + flg : '') + '&hl=zh-TW&output=embed';
-const appDir = (a, b, mode) => GM + '/dir/?api=1' + (a ? '&origin=' + ll(a) : '') + '&destination=' + ll(b) + '&travelmode=' + mode;
+const gq = p => encodeURIComponent(p.q || p.name);
+/* With a Google place_id the link opens the real Google Maps place page; without one (e.g. the Airbnb) it falls back to coordinates. */
+const appDir = (a, b, mode) => GM + '/dir/?api=1'
+  + (a ? '&origin=' + (a.pid ? gq(a) + '&origin_place_id=' + a.pid : a.q ? gq(a) : ll(a)) : '')
+  + '&destination=' + (b.pid ? gq(b) + '&destination_place_id=' + b.pid : b.q ? gq(b) : ll(b)) + '&travelmode=' + mode;
 /* ---------- map ----------
    Overview: OpenStreetMap (MapLibre + OpenFreeMap, no key).
    Walk / drive lines + times: OSRM on routing.openstreetmap.de (FOSSGIS), cached per phone.
@@ -220,7 +224,7 @@ createApp({
       return g;
     },
     setMode(g, m) { this.modes = { ...this.modes, [g.k]: m }; store.set('h_modes', JSON.stringify(this.modes)) },
-    placeUrl(p) { return GM + '/search/?api=1&query=' + ll(p) },
+    placeUrl(p) { return GM + '/search/?api=1&query=' + (p.pid ? gq(p) + '&query_place_id=' + p.pid : p.q ? gq(p) : ll(p)) },
     goMap(n) { location.hash = 'map-' + n },
     legsOn(date) { return (this.D && this.D.legs || []).filter(l => l.date === date).sort((a, b) => toMin(a.plan || '00:00') - toMin(b.plan || '00:00')) },
     async unlock(person, pw, quiet) {
