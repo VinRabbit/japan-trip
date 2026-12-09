@@ -53,7 +53,7 @@ const MapSeg = {
   props: ['g'],
   data() { return { open: false } },
   computed: {
-    walk() { return this.g.d < 1300 },
+    walk() { return this.g.d < WALK },
     label() { return this.walk ? '步行約 ' + Math.max(1, Math.round(this.g.d * 1.3 / 75)) + ' 分' : '大眾運輸・直線 ' + (this.g.d / 1000).toFixed(1) + ' km' },
     src() { return embedDir([this.g.a, this.g.b], this.walk ? 'w' : 'r') },
     app() { return appDir(this.g.a, this.g.b, this.walk ? 'walking' : 'transit') },
@@ -63,6 +63,64 @@ const MapSeg = {
     <button class="mbtn" type="button" :aria-expanded="open" @click="open=!open">{{open?'收起路線':'看即時路線'}}</button></div>
     <div v-if="open" class="mlive"><iframe :src="src" loading="lazy" referrerpolicy="no-referrer-when-downgrade" :title="g.a.name+' 到 '+g.b.name+' 的路線'"></iframe>
       <div class="mlinks"><a :href="app" target="_blank" rel="noopener">在 Google 地圖 App 開</a><a :href="here" target="_blank" rel="noopener">從我現在的位置出發</a></div></div></li>`
+};
+
+/* OpenStreetMap overview (MapLibre + OpenFreeMap, no key). Walking legs use OSRM foot routes (FOSSGIS), cached per phone. */
+const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/';
+let mlP = null;
+const loadML = () => mlP || (mlP = new Promise((res, rej) => {
+  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = ML + 'maplibre-gl.css'; document.head.append(c);
+  const s = document.createElement('script'); s.src = ML + 'maplibre-gl.js'; s.onload = () => res(window.maplibregl); s.onerror = () => { mlP = null; rej(new Error('ml')) }; document.head.append(s);
+}));
+const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const WALK = 1300;
+async function walkGeo(a, b) {
+  const k = 'wr1:' + ll(a) + ';' + ll(b), c = store.get(k);
+  if (c) { try { return JSON.parse(c) } catch (e) {} }
+  const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
+  const j = await r.json(), g = j.routes && j.routes[0] && j.routes[0].geometry.coordinates;
+  if (!g) throw new Error('route');
+  const out = g.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]);
+  store.set(k, JSON.stringify(out)); return out;
+}
+const TripMap = {
+  props: ['stops', 'segs'],
+  data() { return { state: '地圖載入中…' } },
+  template: `<div class="mframe" role="region" aria-label="當天路線地圖"><div ref="el" class="mcanvas"></div><p class="mload" v-if="state">{{state}}</p></div>`,
+  async mounted() {
+    try {
+      const ml = await loadML(); if (this.dead) return;
+      const S = this.stops, dk = isDark(), bounds = new ml.LngLatBounds();
+      S.forEach(p => bounds.extend([p.lng, p.lat]));
+      const m = this.m = new ml.Map({
+        container: this.$refs.el, style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'liberty'),
+        bounds, fitBoundsOptions: { padding: 50, maxZoom: 16 }, attributionControl: { compact: true }, cooperativeGestures: true,
+        locale: { 'CooperativeGesturesHandler.MobileHelpText': '用兩指移動地圖', 'CooperativeGesturesHandler.WindowsHelpText': '按住 Ctrl 再滾動來縮放', 'CooperativeGesturesHandler.MacHelpText': '按住 ⌘ 再滾動來縮放' }
+      });
+      m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+      const groups = [];
+      S.forEach((p, i) => { const L = String.fromCharCode(65 + i), g = groups.find(g => distM(g.p, p) < 60); if (g) { g.L.push(L); g.n.push(L + ' ' + p.name + (p.t ? ' ' + p.t : '')) } else groups.push({ p, L: [L], n: [L + ' ' + p.name + (p.t ? ' ' + p.t : '')] }) });
+      for (const g of groups) {
+        const e = document.createElement('button'); e.type = 'button'; e.className = 'mpin'; e.textContent = g.L.join('·'); e.setAttribute('aria-label', g.n.join('、'));
+        new ml.Marker({ element: e }).setLngLat([g.p.lng, g.p.lat]).setPopup(new ml.Popup({ offset: 18, closeButton: false }).setText(g.n.join('\n'))).addTo(m);
+      }
+      m.on('load', async () => {
+        this.state = '';
+        const fc = f => ({ type: 'FeatureCollection', features: f });
+        const walkF = [], rideF = [], ws = [];
+        for (const g of this.segs) { const f = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[g.a.lng, g.a.lat], [g.b.lng, g.b.lat]] } }; if (g.d < WALK) { walkF.push(f); ws.push(g) } else rideF.push(f) }
+        m.addSource('ride', { type: 'geojson', data: fc(rideF) });
+        m.addLayer({ id: 'ride', type: 'line', source: 'ride', layout: { 'line-cap': 'round' }, paint: { 'line-color': dk ? '#ff7a62' : '#c63f2b', 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
+        m.addSource('walk', { type: 'geojson', data: fc(walkF) });
+        m.addLayer({ id: 'walk', type: 'line', source: 'walk', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': dk ? '#9db8e6' : '#2d5591', 'line-width': 4.5, 'line-opacity': .9 } });
+        const r = await Promise.all(ws.map(g => walkGeo(g.a, g.b).catch(() => null)));
+        if (this.dead) return;
+        r.forEach((c, i) => { if (c) walkF[i].geometry.coordinates = c });
+        m.getSource('walk').setData(fc(walkF));
+      });
+    } catch (e) { this.state = '地圖載入失敗（可能沒有網路）。下面每一段仍可用 Google 看路線。' }
+  },
+  unmounted() { this.dead = true; if (this.m) this.m.remove() }
 };
 
 const SpotHead = {
@@ -103,7 +161,7 @@ const TransitLeg = {
 };
 
 createApp({
-  components: { SpotHead, GuideStep, TransitLeg, MapSeg },
+  components: { SpotHead, GuideStep, TransitLeg, MapSeg, TripMap },
   data() {
     return {
       D: null, who: store.get('h_who') || 'vincent', pw: '', rem: false, busy: false, err: '',
@@ -128,11 +186,10 @@ createApp({
   methods: {
     mapStops(n) {
       const raw = (this.D && this.D.map && this.D.map[n]) || [], out = [];
-      for (const p of raw) { const q = out[out.length - 1]; if (!q || distM(q, p) > 60) out.push(p) }
+      for (const p of raw) { const q = out[out.length - 1]; if (!q || q.name !== p.name || distM(q, p) > 60) out.push(p) }
       return out;
     },
     mapSegs(n) { const s = this.mapStops(n), g = []; for (let i = 1; i < s.length; i++) g.push({ a: s[i - 1], b: s[i], d: distM(s[i - 1], s[i]) }); return g },
-    mapAll(n) { const s = this.mapStops(n); return s.length > 1 ? embedDir(s.slice(0, 23)) : (s[0] ? GM + '?q=' + ll(s[0]) + '&hl=zh-TW&z=14&output=embed' : '') },
     placeUrl(p) { return GM + '/search/?api=1&query=' + ll(p) },
     goMap(n) { location.hash = 'map-' + n },
     legsOn(date) { return (this.D && this.D.legs || []).filter(l => l.date === date).sort((a, b) => toMin(a.plan || '00:00') - toMin(b.plan || '00:00')) },
