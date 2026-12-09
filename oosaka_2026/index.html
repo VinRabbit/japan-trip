@@ -66,10 +66,10 @@ h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;min-width:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:4px 10px;cursor:pointer;text-align:center;line-height:1.2;transition:border-color .15s,background .15s}
 .chip b{display:block;font-size:15px}.chip i{font-style:normal;font-size:12px;color:var(--sub)}
-.chip[aria-current=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
-.chip[aria-current=true] i{color:rgba(255,255,255,.8)}
+.chip[aria-current=location]{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip[aria-current=location] i{color:rgba(255,255,255,.8)}
 .chip.today::after{content:"今天";display:block;font-size:11px;color:var(--ver);font-weight:700}
-.chip[aria-current=true].today::after{color:#ffd2c9}
+.chip[aria-current=location].today::after{color:#ffd2c9}
 /* day */
 .day{margin:22px 0 34px;scroll-margin-top:80px}
 .hero{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9;background:var(--line);box-shadow:var(--shadow)}
