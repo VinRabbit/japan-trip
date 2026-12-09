@@ -49,23 +49,10 @@ const distM = (a, b) => { const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(
 const GM = 'https://www.google.com/maps';
 const embedDir = (pts, flg) => GM + '?saddr=' + ll(pts[0]) + '&daddr=' + pts.slice(1).map(ll).join('+to:') + (flg ? '&dirflg=' + flg : '') + '&hl=zh-TW&output=embed';
 const appDir = (a, b, mode) => GM + '/dir/?api=1' + (a ? '&origin=' + ll(a) : '') + '&destination=' + ll(b) + '&travelmode=' + mode;
-const MapSeg = {
-  props: ['g'],
-  data() { return { open: false } },
-  computed: {
-    walk() { return this.g.d < WALK },
-    label() { return this.walk ? '步行約 ' + Math.max(1, Math.round(this.g.d * 1.3 / 75)) + ' 分' : '大眾運輸・直線 ' + (this.g.d / 1000).toFixed(1) + ' km' },
-    src() { return embedDir([this.g.a, this.g.b], this.walk ? 'w' : 'r') },
-    app() { return appDir(this.g.a, this.g.b, this.walk ? 'walking' : 'transit') },
-    here() { return appDir(null, this.g.b, this.walk ? 'walking' : 'transit') }
-  },
-  template: `<li class="mseg"><div class="mline"><span class="mmode">{{label}}</span>
-    <button class="mbtn" type="button" :aria-expanded="open" @click="open=!open">{{open?'收起路線':'看即時路線'}}</button></div>
-    <div v-if="open" class="mlive"><iframe :src="src" loading="lazy" referrerpolicy="no-referrer-when-downgrade" :title="g.a.name+' 到 '+g.b.name+' 的路線'"></iframe>
-      <div class="mlinks"><a :href="app" target="_blank" rel="noopener">在 Google 地圖 App 開</a><a :href="here" target="_blank" rel="noopener">從我現在的位置出發</a></div></div></li>`
-};
-
-/* OpenStreetMap overview (MapLibre + OpenFreeMap, no key). Walking legs use OSRM foot routes (FOSSGIS), cached per phone. */
+/* ---------- map ----------
+   Overview: OpenStreetMap (MapLibre + OpenFreeMap, no key).
+   Walk / drive lines + times: OSRM on routing.openstreetmap.de (FOSSGIS), cached per phone.
+   Transit: Google's own live plan via the keyless embed (Google's APIs have no Japan transit). */
 const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/';
 let mlP = null;
 const loadML = () => mlP || (mlP = new Promise((res, rej) => {
@@ -74,23 +61,56 @@ const loadML = () => mlP || (mlP = new Promise((res, rej) => {
 }));
 const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 const WALK = 1300;
-async function walkGeo(a, b) {
-  const k = 'wr1:' + ll(a) + ';' + ll(b), c = store.get(k);
-  if (c) { try { return JSON.parse(c) } catch (e) {} }
-  const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
-  const j = await r.json(), g = j.routes && j.routes[0] && j.routes[0].geometry.coordinates;
-  if (!g) throw new Error('route');
-  const out = g.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]);
-  store.set(k, JSON.stringify(out)); return out;
+const MODES = [{ v: 'walk', t: '步行' }, { v: 'transit', t: '大眾運輸' }, { v: 'drive', t: '開車' }];
+const OSRM = { walk: 'routed-foot/route/v1/foot', drive: 'routed-car/route/v1/driving' };
+const inflight = {};
+function osrm(mode, a, b) {
+  const k = 'r2:' + mode + ':' + ll(a) + ';' + ll(b);
+  const c = store.get(k); if (c) { try { return Promise.resolve(JSON.parse(c)) } catch (e) {} }
+  if (inflight[k]) return inflight[k];
+  return inflight[k] = fetch(`https://routing.openstreetmap.de/${OSRM[mode]}/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`)
+    .then(r => r.json()).then(j => {
+      const r = j.routes && j.routes[0]; if (!r) throw new Error('route');
+      const out = { c: r.geometry.coordinates.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]), s: Math.round(r.duration), m: Math.round(r.distance) };
+      store.set(k, JSON.stringify(out)); return out;
+    }).finally(() => { delete inflight[k] });
 }
+const fmtMin = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? m + ' 分' : Math.floor(m / 60) + ' 小時 ' + (m % 60) + ' 分' };
+const fmtKm = m => m < 1000 ? m + ' m' : (m / 1000).toFixed(1) + ' km';
+const FLG = { walk: 'w', transit: 'r', drive: 'd' }, TM = { walk: 'walking', transit: 'transit', drive: 'driving' };
+const MapSeg = {
+  props: ['g'], emits: ['mode'],
+  data() { return { open: false, r: null, err: false, MODES } },
+  computed: {
+    src() { return embedDir([this.g.a, this.g.b], FLG[this.g.mode]) },
+    app() { return appDir(this.g.a, this.g.b, TM[this.g.mode]) },
+    here() { return appDir(null, this.g.b, TM[this.g.mode]) },
+    info() {
+      if (this.g.mode === 'transit') return '直線 ' + fmtKm(Math.round(this.g.d)) + '・班次和時間看 Google 即時路線';
+      if (this.r) return (this.g.mode === 'walk' ? '步行約 ' : '開車約 ') + fmtMin(this.r.s) + '・' + fmtKm(this.r.m);
+      return this.err ? '路線服務暫時連不上，直接看 Google 路線' : '計算中…';
+    }
+  },
+  watch: { 'g.mode': { immediate: true, handler() { this.load() } } },
+  methods: {
+    load() { this.r = null; this.err = false; const m = this.g.mode; if (m === 'transit') return; osrm(m, this.g.a, this.g.b).then(r => { if (this.g.mode === m) this.r = r }).catch(() => { this.err = true }) }
+  },
+  template: `<li class="mseg">
+    <div class="mmodes" role="radiogroup" :aria-label="g.a.name+' 到 '+g.b.name+' 的交通方式'"><button v-for="x in MODES" :key="x.v" type="button" role="radio" :aria-checked="g.mode===x.v" @click="$emit('mode',x.v)">{{x.t}}</button></div>
+    <div class="mline"><span class="mmode">{{info}}</span><button class="mbtn" type="button" :aria-expanded="open" @click="open=!open">{{open?'收起 Google 路線':'看 Google 即時路線'}}</button></div>
+    <div v-if="open" class="mlive"><iframe :key="g.mode" :src="src" loading="lazy" referrerpolicy="no-referrer-when-downgrade" :title="g.a.name+' 到 '+g.b.name+' 的路線'"></iframe>
+      <div class="mlinks"><a :href="app" target="_blank" rel="noopener">在 Google 地圖 App 開</a><a :href="here" target="_blank" rel="noopener">從我現在的位置出發</a></div></div></li>`
+};
+const COLORS = dk => ({ walk: dk ? '#9db8e6' : '#2d5591', drive: dk ? '#7fd1a8' : '#1e7a4f', transit: dk ? '#ff7a62' : '#c63f2b' });
 const TripMap = {
   props: ['stops', 'segs'],
   data() { return { state: '地圖載入中…' } },
   template: `<div class="mframe" role="region" aria-label="當天路線地圖"><div ref="el" class="mcanvas"></div><p class="mload" v-if="state">{{state}}</p></div>`,
+  watch: { segs: { deep: true, handler() { this.draw() } } },
   async mounted() {
     try {
       const ml = await loadML(); if (this.dead) return;
-      const S = this.stops, dk = isDark(), bounds = new ml.LngLatBounds();
+      const S = this.stops, dk = this.dk = isDark(), bounds = new ml.LngLatBounds();
       S.forEach(p => bounds.extend([p.lng, p.lat]));
       const m = this.m = new ml.Map({
         container: this.$refs.el, style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'liberty'),
@@ -99,26 +119,31 @@ const TripMap = {
       });
       m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
       const groups = [];
-      S.forEach((p, i) => { const L = String.fromCharCode(65 + i), g = groups.find(g => distM(g.p, p) < 60); if (g) { g.L.push(L); g.n.push(L + ' ' + p.name + (p.t ? ' ' + p.t : '')) } else groups.push({ p, L: [L], n: [L + ' ' + p.name + (p.t ? ' ' + p.t : '')] }) });
+      S.forEach((p, i) => { const L = String.fromCharCode(65 + i), t = L + ' ' + p.name + (p.t ? ' ' + p.t : ''), g = groups.find(g => distM(g.p, p) < 60); if (g) { g.L.push(L); g.n.push(t) } else groups.push({ p, L: [L], n: [t] }) });
       for (const g of groups) {
         const e = document.createElement('button'); e.type = 'button'; e.className = 'mpin'; e.textContent = g.L.join('·'); e.setAttribute('aria-label', g.n.join('、'));
         new ml.Marker({ element: e }).setLngLat([g.p.lng, g.p.lat]).setPopup(new ml.Popup({ offset: 18, closeButton: false }).setText(g.n.join('\n'))).addTo(m);
       }
-      m.on('load', async () => {
-        this.state = '';
-        const fc = f => ({ type: 'FeatureCollection', features: f });
-        const walkF = [], rideF = [], ws = [];
-        for (const g of this.segs) { const f = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[g.a.lng, g.a.lat], [g.b.lng, g.b.lat]] } }; if (g.d < WALK) { walkF.push(f); ws.push(g) } else rideF.push(f) }
-        m.addSource('ride', { type: 'geojson', data: fc(rideF) });
-        m.addLayer({ id: 'ride', type: 'line', source: 'ride', layout: { 'line-cap': 'round' }, paint: { 'line-color': dk ? '#ff7a62' : '#c63f2b', 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
-        m.addSource('walk', { type: 'geojson', data: fc(walkF) });
-        m.addLayer({ id: 'walk', type: 'line', source: 'walk', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': dk ? '#9db8e6' : '#2d5591', 'line-width': 4.5, 'line-opacity': .9 } });
-        const r = await Promise.all(ws.map(g => walkGeo(g.a, g.b).catch(() => null)));
-        if (this.dead) return;
-        r.forEach((c, i) => { if (c) walkF[i].geometry.coordinates = c });
-        m.getSource('walk').setData(fc(walkF));
+      m.on('load', () => {
+        this.state = ''; const C = COLORS(dk);
+        m.addSource('segs', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        m.addLayer({ id: 'transit', type: 'line', source: 'segs', filter: ['==', ['get', 'mode'], 'transit'], layout: { 'line-cap': 'round' }, paint: { 'line-color': C.transit, 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
+        m.addLayer({ id: 'road', type: 'line', source: 'segs', filter: ['!=', ['get', 'mode'], 'transit'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'mode'], 'drive', C.drive, C.walk], 'line-width': 4.5, 'line-opacity': .9 } });
+        this.ready = true; this.draw();
       });
     } catch (e) { this.state = '地圖載入失敗（可能沒有網路）。下面每一段仍可用 Google 看路線。' }
+  },
+  methods: {
+    async draw() {
+      if (!this.ready) return;
+      const tick = this.tick = (this.tick || 0) + 1;
+      const straight = g => [[g.a.lng, g.a.lat], [g.b.lng, g.b.lat]];
+      const feats = this.segs.map(g => ({ type: 'Feature', properties: { mode: g.mode }, geometry: { type: 'LineString', coordinates: straight(g) } }));
+      const set = () => { const s = this.m && this.m.getSource('segs'); if (s && tick === this.tick) s.setData({ type: 'FeatureCollection', features: feats }) };
+      set();
+      await Promise.all(this.segs.map((g, i) => g.mode === 'transit' ? null : osrm(g.mode, g.a, g.b).then(r => { feats[i].geometry.coordinates = r.c }).catch(() => {})));
+      if (!this.dead) set();
+    }
   },
   unmounted() { this.dead = true; if (this.m) this.m.remove() }
 };
@@ -165,7 +190,7 @@ createApp({
   data() {
     return {
       D: null, who: store.get('h_who') || 'vincent', pw: '', rem: false, busy: false, err: '',
-      view: 'plan', cur: 1, md: 1, vi: 0, vt: null, now: jpNow(),
+      view: 'plan', cur: 1, md: 1, modes: (() => { try { return JSON.parse(store.get('h_modes') || '{}') } catch (e) { return {} } })(), vi: 0, vt: null, now: jpNow(),
       people: [{ v: 'vincent', n: 'Vincent' }, { v: 'chris', n: 'Chris' }, { v: 'fish', n: 'Fish' }],
       nav: NAV, ICON
     };
@@ -189,7 +214,12 @@ createApp({
       for (const p of raw) { const q = out[out.length - 1]; if (!q || q.name !== p.name || distM(q, p) > 60) out.push(p) }
       return out;
     },
-    mapSegs(n) { const s = this.mapStops(n), g = []; for (let i = 1; i < s.length; i++) g.push({ a: s[i - 1], b: s[i], d: distM(s[i - 1], s[i]) }); return g },
+    mapSegs(n) {
+      const s = this.mapStops(n), g = [];
+      for (let i = 1; i < s.length; i++) { const d = distM(s[i - 1], s[i]), k = n + ':' + ll(s[i - 1]) + '>' + ll(s[i]); g.push({ a: s[i - 1], b: s[i], d, k, mode: this.modes[k] || (d < WALK ? 'walk' : 'transit') }) }
+      return g;
+    },
+    setMode(g, m) { this.modes = { ...this.modes, [g.k]: m }; store.set('h_modes', JSON.stringify(this.modes)) },
     placeUrl(p) { return GM + '/search/?api=1&query=' + ll(p) },
     goMap(n) { location.hash = 'map-' + n },
     legsOn(date) { return (this.D && this.D.legs || []).filter(l => l.date === date).sort((a, b) => toMin(a.plan || '00:00') - toMin(b.plan || '00:00')) },
