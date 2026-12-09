@@ -142,7 +142,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 table.t td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 table.t td:first-child{color:var(--sub);white-space:nowrap;width:6.5em}
 /* bottom nav */
-nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.bn button{border:0;background:none;min-height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--sub);cursor:pointer}
 nav.bn svg{width:24px;height:24px}
 nav.bn button[aria-current=page]{color:var(--ver);font-weight:700}
@@ -180,6 +180,27 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
 .leg .eki:hover{background:var(--indigo);color:#fff}
 .empty{color:var(--sub);font-size:14px}
 [v-cloak]{display:none}
+/* map */
+.tag.mapgo{cursor:pointer;color:var(--indigo);border-color:var(--indigo);font-weight:700;min-height:32px;font:inherit;font-size:13px;font-weight:700}
+.tag.mapgo svg{width:15px;height:15px}
+.mframe{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--line);aspect-ratio:4/5;max-height:62vh;width:100%;margin-top:12px}
+.mframe iframe,.mlive iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mhint{font-size:13px;color:var(--sub);margin:6px 2px 0}
+.mlist{list-style:none;margin:14px 0 0;padding:0}
+.mstop{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:52px;box-shadow:var(--shadow)}
+.mno{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ver-fill);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.mstop .nm{flex:1;min-width:0;font-weight:700;line-height:1.35}
+.mstop .nm i{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--ver)}
+.mstop a{flex:none;font-size:13px;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.mseg{padding:6px 0 6px 25px;border-left:2px dashed var(--line);margin-left:14px}
+.mline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mmode{font-size:13px;color:var(--sub)}
+.mbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--indigo);background:none;color:var(--indigo);font-weight:700;font-size:13px;cursor:pointer}
+.mbtn[aria-expanded=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.mlive{margin-top:8px}
+.mlive>iframe{position:relative;display:block;height:min(70vh,460px);border-radius:12px;border:1px solid var(--line)}
+.mlinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.mlinks a{font-size:14px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -217,7 +238,7 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
         <article v-for="d in D.days" :key="d.n" class="day" :id="'day-'+d.n" :aria-labelledby="'dh'+d.n">
           <div class="hero"><img :src="d.hero.src" :alt="d.title" :loading="d.n<3?'eager':'lazy'" :fetchpriority="d.n===1?'high':null" referrerpolicy="no-referrer" @error="$event.target.style.visibility='hidden'"><div class="cap"><span class="no">Day {{d.n}}・{{d.city}}</span><h2 :id="'dh'+d.n">{{d.title}}</h2><div class="dt">{{d.date}}（{{d.dow}}）</div></div></div>
           <p class="lead">{{d.lead}}</p>
-          <div class="meta"><span class="tag p"><span v-html="ICON.train" style="display:contents"></span>{{d.pass}}</span><span class="tag" v-if="d.stay"><span v-html="ICON.bed" style="display:contents"></span>{{d.stay}}</span></div>
+          <div class="meta"><span class="tag p"><span v-html="ICON.train" style="display:contents"></span>{{d.pass}}</span><span class="tag" v-if="d.stay"><span v-html="ICON.bed" style="display:contents"></span>{{d.stay}}</span><button class="tag mapgo" type="button" v-if="mapStops(d.n).length" @click="goMap(d.n)"><span v-html="nav[3].icon" style="display:contents"></span>看地圖路線</button></div>
           <ol class="tl">
             <li v-for="(s,i) in d.spots" :key="i" class="sp" :class="{timed:s.time}"><div class="dot"><span></span></div>
               <details class="box" v-if="s.note||s.photo"><summary><spot-head :s="s"></spot-head><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -267,6 +288,23 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
 出發站會先自動填成「本站」。我們在<b>關西機場站</b>劃位，所以三段的出發站都要按「變更」改掉；日期、時間也記得改，時間打四位數（例：0838）。三張周遊券一起插，座位會排在一起。每張周遊券在售票機最多劃 6 次，第 7 次起要去綠色窗口。</div>
       <div class="steps vid"><guide-step v-for="(k,i) in D.jrs||[]" :key="i" :k="k"></guide-step></div>
       <p class="credit">畫面：JR 西日本 YouTube「售票機的指定座席操作指南」（1080p 截圖）。</p>
+    </section>
+
+    <section class="view" :class="{on:view==='map'}" aria-label="地圖">
+      <nav class="chips" aria-label="選擇日期">
+        <button v-for="d in D.days" :key="d.n" class="chip" :class="{today:d.date===today}" type="button" :aria-current="md===d.n?'location':'false'" @click="goMap(d.n)"><b>Day {{d.n}}</b><i>{{d.date}}（{{d.dow}}）</i></button>
+      </nav>
+      <template v-for="d in D.days" :key="d.n"><div v-if="d.n===md && view==='map'">
+        <h2 class="sec">Day {{d.n}}・{{d.title}}</h2>
+        <div class="mframe" v-if="mapAll(d.n)"><iframe :key="'all'+d.n" :src="mapAll(d.n)" referrerpolicy="no-referrer-when-downgrade" :title="'Day '+d.n+' 路線總覽'"></iframe></div>
+        <p class="mhint">總覽依順序連起當天的點（A、B、C… 對照下面的編號），線是開車路線，只用來看順序。每一段要怎麼走，按「看即時路線」，會用 Google 當下的電車或步行規劃。</p>
+        <ol class="mlist">
+          <template v-for="(p,i) in mapStops(d.n)" :key="i">
+            <li class="mstop"><span class="mno">{{String.fromCharCode(65+i)}}</span><span class="nm">{{p.name}}<i v-if="p.t">{{p.t}}</i></span><a :href="placeUrl(p)" target="_blank" rel="noopener">在地圖上看</a></li>
+            <map-seg v-if="mapSegs(d.n)[i]" :g="mapSegs(d.n)[i]"></map-seg>
+          </template>
+        </ol>
+      </div></template>
     </section>
 
     <section class="view" :class="{on:view==='info'}" aria-label="資訊">

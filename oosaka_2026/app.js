@@ -12,6 +12,7 @@ const NAV = [
   { v: 'plan', t: '行程', icon: SVG('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>') },
   { v: 'tix', t: '我的票券', icon: SVG('<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M13 5v2M13 17v2M13 11v2"/>') },
   { v: 'pass', t: '交通', icon: SVG('<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l2-4M16 21l-2-4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>') },
+  { v: 'map', t: '地圖', icon: SVG('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>') },
   { v: 'info', t: '資訊', icon: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>') }
 ];
 const store = {
@@ -41,6 +42,28 @@ function jpNow() {
 const dayKey = n => n.m + '/' + String(n.d).padStart(2, '0');
 const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m };
 const pad = n => String(n).padStart(2, '0');
+
+/* ---------- map: keyless Google embeds; routes are computed live by Google when opened ---------- */
+const ll = p => p.lat + ',' + p.lng;
+const distM = (a, b) => { const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) };
+const GM = 'https://www.google.com/maps';
+const embedDir = (pts, flg) => GM + '?saddr=' + ll(pts[0]) + '&daddr=' + pts.slice(1).map(ll).join('+to:') + (flg ? '&dirflg=' + flg : '') + '&hl=zh-TW&output=embed';
+const appDir = (a, b, mode) => GM + '/dir/?api=1' + (a ? '&origin=' + ll(a) : '') + '&destination=' + ll(b) + '&travelmode=' + mode;
+const MapSeg = {
+  props: ['g'],
+  data() { return { open: false } },
+  computed: {
+    walk() { return this.g.d < 1300 },
+    label() { return this.walk ? '步行約 ' + Math.max(1, Math.round(this.g.d * 1.3 / 75)) + ' 分' : '大眾運輸・直線 ' + (this.g.d / 1000).toFixed(1) + ' km' },
+    src() { return embedDir([this.g.a, this.g.b], this.walk ? 'w' : 'r') },
+    app() { return appDir(this.g.a, this.g.b, this.walk ? 'walking' : 'transit') },
+    here() { return appDir(null, this.g.b, this.walk ? 'walking' : 'transit') }
+  },
+  template: `<li class="mseg"><div class="mline"><span class="mmode">{{label}}</span>
+    <button class="mbtn" type="button" :aria-expanded="open" @click="open=!open">{{open?'收起路線':'看即時路線'}}</button></div>
+    <div v-if="open" class="mlive"><iframe :src="src" loading="lazy" referrerpolicy="no-referrer-when-downgrade" :title="g.a.name+' 到 '+g.b.name+' 的路線'"></iframe>
+      <div class="mlinks"><a :href="app" target="_blank" rel="noopener">在 Google 地圖 App 開</a><a :href="here" target="_blank" rel="noopener">從我現在的位置出發</a></div></div></li>`
+};
 
 const SpotHead = {
   props: ['s'],
@@ -80,11 +103,11 @@ const TransitLeg = {
 };
 
 createApp({
-  components: { SpotHead, GuideStep, TransitLeg },
+  components: { SpotHead, GuideStep, TransitLeg, MapSeg },
   data() {
     return {
       D: null, who: store.get('h_who') || 'vincent', pw: '', rem: false, busy: false, err: '',
-      view: 'plan', cur: 1, vi: 0, vt: null, now: jpNow(),
+      view: 'plan', cur: 1, md: 1, vi: 0, vt: null, now: jpNow(),
       people: [{ v: 'vincent', n: 'Vincent' }, { v: 'chris', n: 'Chris' }, { v: 'fish', n: 'Fish' }],
       nav: NAV, ICON
     };
@@ -103,6 +126,15 @@ createApp({
     }
   },
   methods: {
+    mapStops(n) {
+      const raw = (this.D && this.D.map && this.D.map[n]) || [], out = [];
+      for (const p of raw) { const q = out[out.length - 1]; if (!q || distM(q, p) > 60) out.push(p) }
+      return out;
+    },
+    mapSegs(n) { const s = this.mapStops(n), g = []; for (let i = 1; i < s.length; i++) g.push({ a: s[i - 1], b: s[i], d: distM(s[i - 1], s[i]) }); return g },
+    mapAll(n) { const s = this.mapStops(n); return s.length > 1 ? embedDir(s.slice(0, 23)) : (s[0] ? GM + '?q=' + ll(s[0]) + '&hl=zh-TW&z=14&output=embed' : '') },
+    placeUrl(p) { return GM + '/search/?api=1&query=' + ll(p) },
+    goMap(n) { location.hash = 'map-' + n },
     legsOn(date) { return (this.D && this.D.legs || []).filter(l => l.date === date).sort((a, b) => toMin(a.plan || '00:00') - toMin(b.plan || '00:00')) },
     async unlock(person, pw, quiet) {
       this.busy = true; this.err = quiet ? '' : '解鎖中…';
@@ -123,6 +155,8 @@ createApp({
     route() {
       if (!this.D) return;
       const h = location.hash.slice(1), m = h.match(/^day-(\d)$/);
+      const mm = h.match(/^map(?:-(\d))?$/);
+      if (mm) { if (mm[1]) this.md = +mm[1]; else { const t = this.D.days.find(d => d.date === this.today); if (t) this.md = t.n } this.show('map'); return }
       if (m) { this.show('plan'); nextTick(() => { const el = document.getElementById(h); if (el) el.scrollIntoView() }); return }
       this.show(['tix', 'pass', 'info'].includes(h) ? h : 'plan');
     },
