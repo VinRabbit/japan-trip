@@ -297,7 +297,7 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
       <template v-for="d in D.days" :key="d.n"><div v-if="d.n===md && view==='map'">
         <h2 class="sec">Day {{d.n}}・{{d.title}}</h2>
         <div class="mframe" v-if="mapAll(d.n)"><iframe :key="'all'+d.n" :src="mapAll(d.n)" referrerpolicy="no-referrer-when-downgrade" :title="'Day '+d.n+' 路線總覽'"></iframe></div>
-        <p class="mhint">總覽依順序連起當天的點（A、B、C… 對照下面的編號），線是開車路線，只用來看順序。每一段要怎麼走，按「看即時路線」，會用 Google 當下的電車或步行規劃。</p>
+        <p class="mhint">總覽照下面 A→B→C 的順序連起當天的點；藍線是開車路線，只用來看順序和相對位置。每一段實際怎麼走，按「看即時路線」，Google 會照當下時間規劃電車或步行。</p>
         <ol class="mlist">
           <template v-for="(p,i) in mapStops(d.n)" :key="i">
             <li class="mstop"><span class="mno">{{String.fromCharCode(65+i)}}</span><span class="nm">{{p.name}}<i v-if="p.t">{{p.t}}</i></span><a :href="placeUrl(p)" target="_blank" rel="noopener">在地圖上看</a></li>
@@ -331,6 +331,6 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261209map"></script>
 </body>
 </html>
