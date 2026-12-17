@@ -94,6 +94,7 @@ h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var
 .use .ut{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--ver)}
 .use .ub b{display:block;font-size:15px;line-height:1.35}
 .use .ub i{display:block;font-style:normal;font-size:13px;color:var(--sub);line-height:1.45}
+.use a.ugo{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .use .ugo{min-width:56px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ver-soft);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .use .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* timeline */
@@ -266,7 +267,7 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
           <section class="use" v-if="d.use&&d.use.length" :aria-label="d.date+' 要用的票券'">
             <h3>今天用的票券</h3>
             <ul>
-              <li v-for="(u,i) in d.use" :key="i"><span class="ut">{{u.t}}</span><span class="ub"><b>{{u.name}}</b><i>{{u.how}}</i></span><button v-if="tkIdx(u.tk)>=0" type="button" class="ugo" @click="openV(tkIdx(u.tk))">開票<span class="sr"> {{u.name}}</span></button></li>
+              <li v-for="(u,i) in d.use" :key="i"><span class="ut">{{u.t}}</span><span class="ub"><b>{{u.name}}</b><i>{{u.how}}</i></span><button v-if="tkIdx(u.tk)>=0" type="button" class="ugo" @click="openV(tkIdx(u.tk))">開票<span class="sr"> {{u.name}}</span></button><a v-else-if="u.link" class="ugo" :href="u.link" target="_blank" rel="noopener">開啟<span class="sr"> {{u.name}}</span></a></li>
             </ul>
           </section>
           <ol class="tl">
@@ -361,6 +362,6 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
-<script src="app.js?v=20261217use"></script>
+<script src="app.js?v=20261217use2"></script>
 </body>
 </html>
