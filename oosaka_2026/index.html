@@ -85,6 +85,17 @@ h2.sec::before{content:"";width:6px;height:24px;border-radius:3px;background:var
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:999px;padding:5px 11px;background:var(--card);border:1px solid var(--line)}
 .tag svg{width:15px;height:15px;flex:none}
 .tag.p{background:var(--ver-soft);border-color:transparent;color:var(--ink)}
+/* tickets to use today */
+.use{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ver);border-radius:var(--radius);padding:12px 14px;margin:10px 0 4px;box-shadow:var(--shadow)}
+.use h3{margin:0 0 6px;font-size:15px}
+.use ul{list-style:none;margin:0;padding:0}
+.use li{display:grid;grid-template-columns:3.4em 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.use li:first-child{border-top:0}
+.use .ut{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--ver)}
+.use .ub b{display:block;font-size:15px;line-height:1.35}
+.use .ub i{display:block;font-style:normal;font-size:13px;color:var(--sub);line-height:1.45}
+.use .ugo{min-width:56px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ver-soft);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.use .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* timeline */
 .tl{list-style:none;margin:14px 0 0;padding:0;position:relative}
 .tl::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:var(--line)}
@@ -252,6 +263,12 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
           <div class="hero"><img :src="d.hero.src" :alt="d.title" :loading="d.n<3?'eager':'lazy'" :fetchpriority="d.n===1?'high':null" referrerpolicy="no-referrer" @error="$event.target.style.visibility='hidden'"><div class="cap"><span class="no">Day {{d.n}}・{{d.city}}</span><h2 :id="'dh'+d.n">{{d.title}}</h2><div class="dt">{{d.date}}（{{d.dow}}）</div></div></div>
           <p class="lead">{{d.lead}}</p>
           <div class="meta"><span class="tag p"><span v-html="ICON.train" style="display:contents"></span>{{d.pass}}</span><span class="tag" v-if="d.stay"><span v-html="ICON.bed" style="display:contents"></span>{{d.stay}}</span><button class="tag mapgo" type="button" v-if="mapStops(d.n).length" @click="goMap(d.n)"><span v-html="nav[3].icon" style="display:contents"></span>看地圖路線</button></div>
+          <section class="use" v-if="d.use&&d.use.length" :aria-label="d.date+' 要用的票券'">
+            <h3>今天用的票券</h3>
+            <ul>
+              <li v-for="(u,i) in d.use" :key="i"><span class="ut">{{u.t}}</span><span class="ub"><b>{{u.name}}</b><i>{{u.how}}</i></span><button v-if="tkIdx(u.tk)>=0" type="button" class="ugo" @click="openV(tkIdx(u.tk))">開票<span class="sr"> {{u.name}}</span></button></li>
+            </ul>
+          </section>
           <ol class="tl">
             <li v-for="(s,i) in d.spots" :key="i" class="sp" :class="{timed:s.time}"><div class="dot"><span></span></div>
               <details class="box" v-if="s.note||s.photo"><summary><spot-head :s="s"></spot-head><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -344,6 +361,6 @@ dialog#viewer::backdrop{overflow:hidden;overscroll-behavior:contain}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
-<script src="app.js?v=20261209gpid"></script>
+<script src="app.js?v=20261217use"></script>
 </body>
 </html>

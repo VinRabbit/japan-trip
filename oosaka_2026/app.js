@@ -267,6 +267,7 @@ createApp({
         });
       }
     },
+    tkIdx(k) { return k && this.D && this.D.tickets ? this.D.tickets.findIndex(t => t.label.includes(k)) : -1 },
     openV(i) {
       const T = this.D.tickets; this.vi = (i + T.length) % T.length; this.vt = T[this.vi];
       const d = this.$refs.viewer; if (!d.open) d.showModal();
